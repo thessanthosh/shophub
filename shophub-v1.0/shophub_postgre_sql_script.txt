@@ -1,0 +1,97 @@
+-- =========================
+AUTHOR: S. SANTHOSH
+RELEASE: 29-APR-2026 23:13
+-- =========================
+-- 1. CREATE DATABASE
+-- =========================
+CREATE DATABASE shophub;
+
+-- =========================
+-- 2. CONNECT TO DATABASE
+-- =========================
+-- Run this separately in psql or query tool:
+-- \c shophub
+
+-- =========================
+-- 3. USERS TABLE
+-- =========================
+CREATE TABLE users (
+    id SERIAL PRIMARY KEY,
+    email VARCHAR(150) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- =========================
+-- 4. PRODUCTS TABLE
+-- =========================
+CREATE TABLE products (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(200) NOT NULL,
+    price DECIMAL(10,2) NOT NULL,
+    image TEXT,
+    description TEXT
+);
+
+-- =========================
+-- 5. CART TABLE
+-- =========================
+CREATE TABLE cart (
+    id SERIAL PRIMARY KEY,
+    user_id INT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- =========================
+-- 6. CART ITEMS
+-- =========================
+CREATE TABLE cart_items (
+    id SERIAL PRIMARY KEY,
+    cart_id INT,
+    product_id INT,
+    quantity INT DEFAULT 1,
+    FOREIGN KEY (cart_id) REFERENCES cart(id) ON DELETE CASCADE,
+    FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
+);
+
+-- =========================
+-- 7. ORDERS TABLE
+-- =========================
+CREATE TABLE orders (
+    id SERIAL PRIMARY KEY,
+    user_id INT,
+    total DECIMAL(10,2),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- =========================
+-- 8. ORDER ITEMS
+-- =========================
+CREATE TABLE order_items (
+    id SERIAL PRIMARY KEY,
+    order_id INT,
+    product_id INT,
+    quantity INT,
+    price DECIMAL(10,2),
+    FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
+    FOREIGN KEY (product_id) REFERENCES products(id)
+);
+
+-- =========================
+-- 9. INSERT SAMPLE PRODUCTS
+-- =========================
+INSERT INTO products (name, price, image, description) VALUES
+('Wireless Headphones', 99.99, 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500&h=500&fit=crop', 'Premium wireless headphones with noise cancellation and 30-hour battery life.'),
+('Smart Watch', 249.99, 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500&h=500&fit=crop', 'Feature-rich smartwatch with fitness tracking and notifications.'),
+('Laptop Stand', 49.99, 'https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=500&h=500&fit=crop', 'Ergonomic aluminum laptop stand.'),
+('Mechanical Keyboard', 129.99, 'https://images.unsplash.com/photo-1541140532154-b024d705b90a?w=500&h=500&fit=crop', 'RGB mechanical keyboard with Cherry MX switches.'),
+('USB-C Hub', 39.99, 'https://images.unsplash.com/photo-1625842268584-8f3296236761?w=500&h=500&fit=crop', 'Multi-port USB-C hub with HDMI and USB 3.0.'),
+('Wireless Mouse', 29.99, 'https://images.unsplash.com/photo-1527814050087-3793815479db?w=500&h=500&fit=crop', 'Ergonomic wireless mouse.'),
+('Monitor Stand', 79.99, 'https://images.unsplash.com/photo-1586953208448-b95a79798f07?w=500&h=500&fit=crop', 'Dual monitor stand adjustable height.'),
+('Webcam HD', 89.99, 'https://images.unsplash.com/photo-1587825140708-dfaf72ae4b04?w=500&h=500&fit=crop', '1080p HD webcam with microphone.');
+
+-- =========================
+-- DONE ✅
+-- =========================
